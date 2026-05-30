@@ -1,0 +1,14 @@
+# 가상환경 폴더 (컴퓨터마다 고유하므로 깃허브 업로드 제외)
+venv/
+.venv/
+env/
+
+# 파이썬 컴파일 캐시 파일
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# OS 관련 임시 파일
+.DS_Store
+Thumbs.db

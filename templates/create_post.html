@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}새 글 작성 - AetherSpace{% endblock %}
+
+{% block content %}
+<!-- 뒤로 가기 링크 -->
+<a href="{{ url_for('index') }}" class="back-link">
+    &larr; 목록으로 돌아가기
+</a>
+
+<div class="glass-card">
+    <div class="form-header">
+        <h2>✏️ 새로운 이야기 작성</h2>
+    </div>
+
+    <!-- 파일 업로드를 지원하는 폼 구성 (enctype 필수!) -->
+    <form action="{{ url_for('create_post') }}" method="POST" enctype="multipart/form-data">
+        
+        <!-- 게시글 제목 (요구사항 4) -->
+        <div class="form-group">
+            <label for="title">게시글 제목</label>
+            <input type="text" id="title" name="title" class="form-input" placeholder="제목을 입력하세요" required>
+        </div>
+
+        <!-- 게시글 내용 (요구사항 4) -->
+        <div class="form-group">
+            <label for="content">본문 내용</label>
+            <textarea id="content" name="content" class="form-input textarea-input" placeholder="여기에 이야기와 일상을 자유롭게 공유해 주세요..." required></textarea>
+        </div>
+
+        <!-- 게시글 사진 선택 업로드 (요구사항 4) -->
+        <div class="form-group" style="margin-top: 1.5rem;">
+            <label>사진 첨부 (선택)</label>
+            <div class="file-upload-wrapper">
+                <input type="file" id="image" name="image" class="file-upload-input" accept="image/*" onchange="previewFileName(this)">
+                <div class="file-upload-label" id="upload-label">
+                    <span class="file-upload-icon">📸</span>
+                    <strong>이미지 파일 클릭하여 선택</strong>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">허용 확장자: PNG, JPG, JPEG, GIF, WEBP (최대 16MB)</span>
+                </div>
+                <div class="file-name-preview" id="file-preview" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- 폼 제출 버튼 -->
+        <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">취소하기</a>
+            <button type="submit" class="btn btn-primary">게시물 등록</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 파일 업로드 시 파일명을 박스 안에 프리뷰해 주는 UX 기능
+    function previewFileName(input) {
+        const filePreview = document.getElementById('file-preview');
+        const uploadLabel = document.getElementById('upload-label');
+        
+        if (input.files && input.files.length > 0) {
+            const fileName = input.files[0].name;
+            filePreview.innerText = `선택된 파일: ${fileName} 🟢`;
+            filePreview.style.display = 'block';
+            uploadLabel.style.opacity = '0.4';
+        } else {
+            filePreview.style.display = 'none';
+            uploadLabel.style.opacity = '1';
+        }
+    }
+</script>
+{% endblock %}

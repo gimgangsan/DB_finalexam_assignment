@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Aether Community{% endblock %}</title>
+    <!-- 공통 CSS 스타일시트 로드 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <!-- 헤더 영역 (네비게이션) -->
+    <header>
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">AetherSpace</a>
+            
+            {% if session.get('user_id') %}
+            <!-- 로그인된 경우에만 회원 정보 및 로그아웃 버튼 활성화 -->
+            <div class="nav-user-info">
+                <div class="user-tag">{{ session.get('username') }}</div>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">로그아웃</a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main>
+        <!-- Flask flash 메시지 알림 처리 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-messages">
+                    {% for category, message in messages %}
+                        <li class="flash-item flash-{{ category }}">
+                            {% if category == 'success' %}
+                                🟢
+                            {% else %}
+                                🔴
+                            {% endif %}
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <!-- 자식 템플릿들이 채울 영역 -->
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 푸터 영역 -->
+    <footer>
+        <p>&copy; 2026 AetherSpace Community. Database Web Project Assignment.</p>
+        <p style="font-size: 0.7rem; margin-top: 0.5rem; color: var(--text-muted);">Built with Python Flask & PostgreSQL</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

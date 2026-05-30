@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}게시글 목록 - AetherSpace{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <!-- 게시판 상단 타이틀 및 작성 버튼 (요구사항 3, 4) -->
+    <div class="board-header">
+        <h2>📷 일상 공유 게시판</h2>
+        <!-- 요구사항 4: 게시글 목록 우측 상단에 '작성' 버튼 -->
+        <a href="{{ url_for('create_post') }}" class="btn btn-primary">✏️ 새 글 작성</a>
+    </div>
+
+    <!-- 목록 제어 바: 페이지당 출력 개수 설정 (요구사항 3: 10, 30, 50개 단위) -->
+    <div class="board-control-bar">
+        <div class="per-page-selector">
+            <label for="perPage">보기 설정:</label>
+            <select id="perPage" onchange="changePerPage(this.value)">
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10개씩 보기</option>
+                <option value="30" {% if per_page == 30 %}selected{% endif %}>30개씩 보기</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50개씩 보기</option>
+            </select>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">
+            전체 게시글: <strong>{{ total_posts }}</strong>개
+        </div>
+    </div>
+
+    <!-- 게시글 테이블 목록 (요구사항 3) -->
+    <div class="board-table-container">
+        <table class="board-table">
+            <thead>
+                <tr>
+                    <th style="width: 8%;">번호</th>
+                    <th style="width: 52%;">제목</th>
+                    <th style="width: 20%; text-align: center;">작성자</th>
+                    <th style="width: 20%; text-align: center;">작성일</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if posts %}
+                    {% for post in posts %}
+                    <tr>
+                        <!-- 행 번호 역순 계산 (최신글이 가장 큰 번호) -->
+                        <td style="color: var(--text-secondary); font-weight: 500;">
+                            {{ total_posts - ((page - 1) * per_page) - loop.index0 }}
+                        </td>
+                        <td>
+                            <!-- 요구사항 3: 제목 클릭 시 해당 게시글 상세로 연결 -->
+                            <a href="{{ url_for('post_detail', post_id=post.id) }}" class="post-title-link">
+                                {{ post.title }}
+                            </a>
+                        </td>
+                        <td class="post-author" style="text-align: center;">
+                            {{ post.username }}
+                        </td>
+                        <td class="post-date" style="text-align: center;">
+                            {{ post.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="empty-row">
+                            📭 아직 등록된 게시글이 없습니다. 첫 글의 주인공이 되어 보세요!
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 하단 페이지 번호 목록 (요구사항 3) -->
+    {% if total_pages > 1 %}
+    <div class="pagination-container">
+        <!-- 이전 페이지 링크 -->
+        <a href="{{ url_for('index', page=page-1, per_page=per_page) }}" 
+           class="page-link {% if page == 1 %}disabled{% endif %}"
+           {% if page == 1 %}onclick="return false;"{% endif %}>
+           &lt;
+        </a>
+
+        <!-- 페이지 번호 나열 (1, 2, 3...) -->
+        {% for p in range(1, total_pages + 1) %}
+            <a href="{{ url_for('index', page=p, per_page=per_page) }}" 
+               class="page-link {% if p == page %}active{% endif %}">
+                {{ p }}
+            </a>
+        {% endfor %}
+
+        <!-- 다음 페이지 링크 -->
+        <a href="{{ url_for('index', page=page+1, per_page=per_page) }}" 
+           class="page-link {% if page == total_pages %}disabled{% endif %}"
+           {% if page == total_pages %}onclick="return false;"{% endif %}>
+           &gt;
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 페이지당 개수 변경 시 URL을 동적으로 새로고침하는 함수
+    function changePerPage(value) {
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('per_page', value);
+        urlParams.set('page', '1'); // 보기 단위를 변경하면 자동으로 1페이지로 리셋
+        window.location.href = window.location.pathname + '?' + urlParams.toString();
+    }
+</script>
+{% endblock %}

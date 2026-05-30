@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}로그인 / 회원가입 - AetherSpace{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper glass-card">
+    <div class="auth-header">
+        <h1 id="auth-title">로그인</h1>
+        <p id="auth-desc">AetherSpace에 로그인하여 일상을 공유하세요.</p>
+    </div>
+
+    <!-- 로그인 및 회원가입 폼 -->
+    <form action="{{ url_for('login') }}" method="POST" id="auth-form">
+        <!-- action 필드를 숨김으로 제공하여 로그인('login') 또는 회원가입('register') 구분 -->
+        <input type="hidden" name="action" id="form-action" value="login">
+
+        <!-- 아이디 입력란 (요구사항 1) -->
+        <div class="form-group">
+            <label for="username">사용자 아이디 (ID)</label>
+            <input type="text" id="username" name="username" class="form-input" placeholder="아이디를 입력하세요" required autocomplete="username">
+        </div>
+
+        <!-- 비밀번호 입력란 (요구사항 1) -->
+        <div class="form-group">
+            <label for="password">비밀번호 (Password)</label>
+            <input type="password" id="password" name="password" class="form-input" placeholder="비밀번호를 입력하세요" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem; margin-top: 1rem; font-size: 1rem;" id="submit-btn">
+            로그인하기
+        </button>
+    </form>
+
+    <!-- 로그인 <-> 회원가입 상태 변경 토글 링크 -->
+    <div class="auth-toggle">
+        <span id="toggle-text">아직 계정이 없으신가요?</span>
+        <a class="auth-toggle-link" id="toggle-link">회원가입하기</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const toggleLink = document.getElementById('toggle-link');
+    const authTitle = document.getElementById('auth-title');
+    const authDesc = document.getElementById('auth-desc');
+    const formAction = document.getElementById('form-action');
+    const submitBtn = document.getElementById('submit-btn');
+    const toggleText = document.getElementById('toggle-text');
+
+    // 로그인 <-> 회원가입 전환 동적 인터랙션 스크립트
+    toggleLink.addEventListener('click', () => {
+        if (formAction.value === 'login') {
+            // 회원가입 모드로 전환
+            formAction.value = 'register';
+            authTitle.innerText = '회원가입';
+            authDesc.innerText = '비밀번호는 안전하게 단방향 암호화(Hash)되어 보관됩니다.';
+            submitBtn.innerText = '회원 가입하기';
+            submitBtn.classList.remove('btn-primary');
+            submitBtn.classList.add('btn-accent'); // 가입 버튼은 Cyan 톤으로 포인트
+            toggleText.innerText = '이미 계정이 있으신가요?';
+            toggleLink.innerText = '로그인하기';
+        } else {
+            // 로그인 모드로 전환
+            formAction.value = 'login';
+            authTitle.innerText = '로그인';
+            authDesc.innerText = 'AetherSpace에 로그인하여 일상을 공유하세요.';
+            submitBtn.innerText = '로그인하기';
+            submitBtn.classList.remove('btn-accent');
+            submitBtn.classList.add('btn-primary'); // 로그인 버튼은 Purple 톤
+            toggleText.innerText = '아직 계정이 없으신가요?';
+            toggleLink.innerText = '회원가입하기';
+        }
+    });
+</script>
+{% endblock %}
